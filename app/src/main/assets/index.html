@@ -673,10 +673,12 @@ function dorm(){
  B.box(-2.2,2.15,-2.99,.8,.6,.04,[.004,.004,.004]);
  B.box(1.1,.4,2.6,.8,.8,.5,[.34,.22,.14],{tri:1.5,tex:TX.wood});
  const dg=chr('dragun',2.2,.14,-2.3,PI,{lie:1});dg.pose='x';
- let rope=false,stick=null;
- const sc={batch:B.done(),bounds:[-2.75,2.75,-2.75,2.75],cols:[[-2.85,-1.55,-2.75,-.5],[1.55,2.85,-2.75,-.5],[.65,1.55,2.3,2.8]],items:[],h:dg,
+ let rope=false,stick=null,py=0;
+ const sc={batch:B.done(),bounds:[-2.75,2.75,-2.75,2.75],cols:[[.65,1.55,2.3,2.8]],items:[],h:dg,ground:(x,z)=>Math.abs(Math.abs(x)-2.2)<.62&&z<-.55?.75:0,
   env:()=>inDorm({lights:[[0,2.7,0,7,[3.4,2.7,1.7]],[0,1.8,-2.4,3.5,[.2,.4,1.2]]].concat(stick?[[stick[0],stick[1],stick[2],3,[.5,3,.8]]]:[])}),
-  update(){stepSound();flashOff()},
+  update(dt){stepSound();flashOff();
+   if(me.y!==py){me.h-=me.y-py;py=me.y} // плавный шаг на кровать и обратно
+   if(!busy)me.h+=(1.55-me.h)*Math.min(1,dt*8)},
   draw(){drawChar(dg);
    draw(CUBE,chain(T(-2.55,1.78,-2.9),RZ(.55),S(.8,.6,.03)),{col:[.32,.33,.36],metal:.8,rough:.4});
    if(!A.salt)prop('shoes',chain(T(-.9,0,2.6),RY(2.9)),{rough:.6});
@@ -697,7 +699,7 @@ function dorm(){
    await talk(['Драгунчик','Вроде всё готово.'],['Драгунчик','До обхода Ивана осталось тридцать минут.']);busy=true;A.stage=6;save2();await fade(1);await card('Третья ночь');night3()}
  }
  async function ropeScene(){
-  busy=true;sc.items=[];await talk(['Драгунчик','Все три! Давай сюда.']);busy=true;sfx.drag();await fade(1);A.stage=3;rope=true;dg.lie=0;dg.pose='stand';dg.x=1;dg.z=-1.2;dg.y=0;dg.yaw=-.7;me.x=0;me.z=-1.3;me.yaw=0;me.pitch=0;await wait(1);$('fade').style.opacity=0;
+  busy=true;sc.items=[];await talk(['Драгунчик','Все три! Давай сюда.']);busy=true;sfx.drag();await fade(1);A.stage=3;rope=true;dg.lie=0;dg.pose='stand';dg.x=1;dg.z=-1.2;dg.y=0;dg.yaw=-.7;me.x=0;me.z=-1.3;me.y=0;me.yaw=0;me.pitch=0;await wait(1);$('fade').style.opacity=0;
   await talk(['Драгунчик','Канат из пледа. Вылезем через окно.']);busy=false;
   sc.items=[{id:'stick',x:0,z:-3,r:9,any:true,label:'Кинуть палочку в окно',use:async()=>{sc.items=[];busy=true;await lookAt(0,1.75,-3,.6);sfx.pick();
     await tween(.7,k=>stick=[me.x+(0-me.x)*k,1.4+.35*k+Math.sin(k*PI)*.3,me.z+(-2.9-me.z)*k]);
@@ -709,7 +711,7 @@ function dorm(){
  }
  sc.items=[
   {id:'dragun',x:2.1,z:-.45,r:1.5,label:()=>A.stage<=5?'Говорить':null,use:dragunTalk},
-  {id:'vent',x:-2.2,z:-.3,r:1.3,label:'Залезть в вентиляцию',use:async()=>{busy=true;sfx.clang();await lookAt(-2.2,2.15,-3,.6);const x=me.x,z=me.z;await tween(1.5,k=>{me.x=x+(-2.2-x)*k;me.z=z+(-2.3-z)*k;me.h=1.55+.55*Math.sin(Math.min(1,k*1.2)*PI/2)});await fade(1);sfx.drag();await wait(.9);corridor('vent')}},
+  {id:'vent',x:-2.2,z:-2.3,r:1.9,any:true,label:()=>me.y>.5&&me.x<0?'Залезть в вентиляцию':null,use:async()=>{busy=true;sfx.clang();await lookAt(-2.2,2.15,-3,.6);const x=me.x,z=me.z,hh=me.h;await tween(1.5,k=>{me.x=x+(-2.2-x)*k;me.z=z+(-2.5-z)*k;me.h=hh+(1.4-hh)*k});await fade(1);sfx.drag();await wait(.9);corridor('vent')}},
   {id:'door',x:0,z:3,r:1.2,label:'Открыть дверь',use:async()=>{sfx.locked();await talk(['Ты','Заперто.'])}},
   {id:'shoes',x:-.9,z:2.6,r:1.3,label:()=>A.stage==5&&!A.salt?'Вытряхнуть ботинки':null,use:async()=>{sfx.pour();A.salt=true;save2();await talk(['Ты','Соль. Запас на чёрный день.'])}}];
  // сцены при входе
