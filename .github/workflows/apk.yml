@@ -1,0 +1,31 @@
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug --no-daemon
+      - run: cp app/build/outputs/apk/debug/app-debug.apk On-nochiu-Kakurin.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: On-nochiu-Kakurin
+          path: On-nochiu-Kakurin.apk
+      - name: Выложить APK в релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Он ночью Какурин" --notes "APK для Android (играть горизонтально)"
+          gh release upload latest On-nochiu-Kakurin.apk --clobber

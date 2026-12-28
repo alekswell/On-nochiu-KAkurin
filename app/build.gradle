@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.alekswell.kakurin'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.alekswell.kakurin'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // постоянный отладочный ключ, чтобы новые версии ставились поверх старой
+    signingConfigs { debug {
+        storeFile rootProject.file('debug.keystore')
+        storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android'
+    } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
